@@ -13,7 +13,11 @@ func main() {
 
 	// Configure CORS so Vercel can talk to this API
 	router.Use(cors.New(cors.Config{
-		AllowOrigins: []string{"graphiler.vercel.app"},
+		AllowOrigins: []string{
+			"http://localhost:5173",
+			"http://127.0.0.1:5173",
+			"https://graphiler.vercel.app",
+		},
 		AllowMethods: []string{"POST", "GET", "OPTIONS"},
 		AllowHeaders: []string{"Origin", "Content-Type"},
 	}))

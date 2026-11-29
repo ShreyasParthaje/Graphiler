@@ -1,17 +1,52 @@
-import { useState } from 'react'
-import { Handle, Position } from '@xyflow/react'
+import React, { useState, useCallback } from 'react'
+import { Handle, Position, useNodeId, useReactFlow } from '@xyflow/react'
 import '../../styles/components/nodes/MathMatrixNode.css'
 
+const buildHandleList = (count) => {
+    const safeCount = Math.max(0, Number(count) || 0);
+    const handles = [];
+    for (let i = 1; i <= safeCount; i++) {
+        handles.push(`x${i}`);
+    }
+    return handles;
+};
+
 function MathMatrixNode({ data }) {
-    const [listOfHandles, setListOfHandles] = useState(["x1", "x2", "x3"]);
+    const nodeId = useNodeId();
+    const { setNodes } = useReactFlow();
+    const initialNumVariables = data?.numVariables ?? 3;
+    const [numVariables, setNumVariables] = useState(initialNumVariables);
+    const [expression, setExpression] = useState(data?.expression ?? '');
+    const [listOfHandles, setListOfHandles] = useState(() => buildHandleList(initialNumVariables));
+
+    const updateNodeData = useCallback((patch) => {
+        if (!nodeId) return;
+
+        setNodes((nodesSnapshot) => nodesSnapshot.map((node) => {
+            if (node.id !== nodeId) return node;
+            return {
+                ...node,
+                data: {
+                    ...node.data,
+                    ...patch,
+                },
+            };
+        }));
+    }, [nodeId, setNodes]);
 
     const changeNumOfExpressions = (e) => {
-        let narr = [];
-        for (let i = 1; i <= e.target.value; i++) {
-            narr.push(`x${i}`);
-        }
-        setListOfHandles(narr);
-    }
+        const rawValue = e.target.value;
+        const parsedCount = rawValue === '' ? 0 : Math.max(0, parseInt(rawValue, 10) || 0);
+        setNumVariables(rawValue === '' ? '' : parsedCount);
+        setListOfHandles(buildHandleList(parsedCount));
+        updateNodeData({ numVariables: parsedCount });
+    };
+
+    const onExpressionChange = (e) => {
+        const nextExpression = e.target.value;
+        setExpression(nextExpression);
+        updateNodeData({ expression: nextExpression });
+    };
     
     return (
         <div>
@@ -21,21 +56,21 @@ function MathMatrixNode({ data }) {
             <div className="MathMatrixNodeMainSection">
                 {
                     listOfHandles.map(
-                        (item) => {
+                        (item, index) => {
                             return (
-                                <>
+                                <React.Fragment key={item}>
                                     <p>{item}</p>
-                                    <Handle className="Handle" id={listOfHandles.indexOf(item)} position={Position.Left} type='target' />
-                                </>
+                                    <Handle className="Handle" id={index} position={Position.Left} type='target' />
+                                </React.Fragment>
                             )
                         }
                     )
                 }
 
                 <p>Number of Variables</p>
-                <input type="number" defaultValue="3" onBlur={changeNumOfExpressions} />
+                <input type="number" value={numVariables} onChange={changeNumOfExpressions} />
                 <p>Expression</p>
-                <input type="text" />
+                <input type="text" value={expression} onChange={onExpressionChange} />
 
                 <p>Output</p>
                 <Handle className="Handle" type="source" position={Position.Right} />

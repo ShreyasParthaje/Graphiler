@@ -1,9 +1,27 @@
 import React, { useState } from 'react'
-import { Handle, Position } from '@xyflow/react'
+import { Handle, Position, useNodeId, useReactFlow } from '@xyflow/react'
 import '../../styles/components/nodes/IfNode.css'
 
-function IfNode() {
-    const [selectedComparator, setSelectedComparator] = useState('equals')
+function IfNode({ data }) {
+    const nodeId = useNodeId()
+    const { setNodes } = useReactFlow()
+    const [selectedComparator, setSelectedComparator] = useState(data?.comparatorChoice ?? 'equals')
+    const [valueField, setValueField] = useState(data?.valueField ?? '')
+
+    const updateNodeData = (patch) => {
+        if (!nodeId) return
+
+        setNodes((nodesSnapshot) => nodesSnapshot.map((node) => {
+            if (node.id !== nodeId) return node
+            return {
+                ...node,
+                data: {
+                    ...node.data,
+                    ...patch,
+                },
+            }
+        }))
+    }
 
     const comparatorButtons = [
         { id: 'equals', symbol: '=' },
@@ -27,7 +45,15 @@ function IfNode() {
 
                 <div className="if-node-value-group">
                     <p>Value</p>
-                    <input type="text" />
+                    <input
+                        type="text"
+                        value={valueField}
+                        onChange={(event) => {
+                            const nextValue = event.target.value
+                            setValueField(nextValue)
+                            updateNodeData({ valueField: nextValue })
+                        }}
+                    />
                 </div>
 
                 <div className="if-node-comparator-group">
@@ -39,7 +65,10 @@ function IfNode() {
                                 type="button"
                                 id={button.id}
                                 className={selectedComparator === button.id ? 'selected' : ''}
-                                onClick={() => setSelectedComparator(button.id)}
+                                onClick={() => {
+                                    setSelectedComparator(button.id)
+                                    updateNodeData({ comparatorChoice: button.id })
+                                }}
                             >
                                 {button.symbol}
                             </button>

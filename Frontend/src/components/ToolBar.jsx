@@ -53,7 +53,11 @@ function ToolBar({ nextId, setNextId, setNodes, setEdges }) {
       id: nextId.toString(),
       type: "mathNumNode",
       position: {x: 500, y:500},
-      data: {label: 'MathNum'}
+      data: {
+        label: 'MathNum',
+        numVariables: 3,
+        expression: ''
+      }
     };
     setNextId(nextId+1);
     setNodes((nodeSnapshot)=>nodeSnapshot.concat(newNode));
@@ -66,7 +70,11 @@ function ToolBar({ nextId, setNextId, setNodes, setEdges }) {
       id: nextId.toString(),
       type: "mathMatrixNode",
       position: {x: 600, y:600},
-      data: {label: 'MathMatrix'}
+      data: {
+        label: 'MathMatrix',
+        numVariables: 3,
+        expression: ''
+      }
     };
     setNextId(nextId+1);
     setNodes((nodeSnapshot)=>nodeSnapshot.concat(newNode));
@@ -79,7 +87,11 @@ function ToolBar({ nextId, setNextId, setNodes, setEdges }) {
       id: nextId.toString(),
       type:"ifNode",
       position: {x: 700, y:600},
-      data: {label: 'If'}
+      data: {
+        label: 'If',
+        valueField: '',
+        comparatorChoice: 'equals'
+      }
     };
     setNextId(nextId+1);
     setNodes((nodeSnapshot)=>nodeSnapshot.concat(newNode));
@@ -135,7 +147,10 @@ function ToolBar({ nextId, setNextId, setNodes, setEdges }) {
       id: nextId.toString(),
       type: 'dataNumNode',
       position: {x: 800, y: 700},
-      data: {label: "DataNum"}
+      data: {
+        label: "DataNum",
+        numberValue: ''
+      }
     };
     setNextId(nextId+1);
     setNodes((nodeSnapshot)=>nodeSnapshot.concat(newNode));
@@ -148,7 +163,15 @@ function ToolBar({ nextId, setNextId, setNodes, setEdges }) {
       id: nextId.toString(),
       type: 'dataMatrixNode',
       position: {x: 800, y: 700},
-      data: {label: "DataMatrix"}
+      data: {
+        label: "DataMatrix",
+        dimensions: { i: 3, j: 3 },
+        matrixValue: [
+          ['', '', ''],
+          ['', '', ''],
+          ['', '', ''],
+        ]
+      }
     };
     setNextId(nextId+1);
     setNodes((nodeSnapshot)=>nodeSnapshot.concat(newNode));

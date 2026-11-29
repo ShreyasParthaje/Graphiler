@@ -1,10 +1,88 @@
 import { useState } from 'react'
-import { Handle, Position } from '@xyflow/react'
+import { Handle, Position, useNodeId, useReactFlow } from '@xyflow/react'
 import '../../styles/components/nodes/DataMatrixNode.css'
 
 function DataMatrixNode({ data }) {
-    const [m, setM] = useState(3);
-    const [n, setN] = useState(3);
+    const nodeId = useNodeId();
+    const { setNodes } = useReactFlow();
+    const initialRows = Number(data?.dimensions?.i ?? 3) || 3;
+    const initialCols = Number(data?.dimensions?.j ?? 3) || 3;
+    const [m, setM] = useState(initialRows);
+    const [n, setN] = useState(initialCols);
+    const [matrixValue, setMatrixValue] = useState(() => {
+        const existing = Array.isArray(data?.matrixValue) ? data.matrixValue : [];
+        const normalized = [];
+
+        for (let i = 0; i < initialRows; i++) {
+            const sourceRow = Array.isArray(existing[i]) ? existing[i] : [];
+            const row = [];
+            for (let j = 0; j < initialCols; j++) {
+                row.push(sourceRow[j] ?? '');
+            }
+            normalized.push(row);
+        }
+
+        return normalized;
+    });
+
+    const updateNodeData = (patch) => {
+        if (!nodeId) return;
+
+        setNodes((nodesSnapshot) => nodesSnapshot.map((node) => {
+            if (node.id !== nodeId) return node;
+            return {
+                ...node,
+                data: {
+                    ...node.data,
+                    ...patch,
+                },
+            };
+        }));
+    };
+
+    const buildMatrix = (rows, cols, source) => {
+        const normalized = [];
+        for (let i = 0; i < rows; i++) {
+            const sourceRow = Array.isArray(source[i]) ? source[i] : [];
+            const row = [];
+            for (let j = 0; j < cols; j++) {
+                row.push(sourceRow[j] ?? '');
+            }
+            normalized.push(row);
+        }
+        return normalized;
+    };
+
+    const updateDimensions = (rows, cols, sourceMatrix) => {
+        const normalizedMatrix = buildMatrix(rows, cols, sourceMatrix);
+        setMatrixValue(normalizedMatrix);
+        updateNodeData({
+            dimensions: { i: rows, j: cols },
+            matrixValue: normalizedMatrix,
+        });
+    };
+
+    const onRowsChange = (event) => {
+        const nextRows = Math.max(1, Number(event.target.value) || 1);
+        setM(nextRows);
+        updateDimensions(nextRows, n, matrixValue);
+    };
+
+    const onColsChange = (event) => {
+        const nextCols = Math.max(1, Number(event.target.value) || 1);
+        setN(nextCols);
+        updateDimensions(m, nextCols, matrixValue);
+    };
+
+    const onMatrixCellChange = (rowIndex, colIndex, value) => {
+        const nextMatrix = matrixValue.map((row, i) => {
+            if (i !== rowIndex) return row;
+            return row.map((cell, j) => (j === colIndex ? value : cell));
+        });
+
+        setMatrixValue(nextMatrix);
+        updateNodeData({ matrixValue: nextMatrix });
+    };
 
     let inputs = [];
     for (let i = 0; i < m; i++) {
@@ -12,7 +90,12 @@ function DataMatrixNode({ data }) {
 
         for (let j = 0; j < n; j++) {
             rows.push(
-                <input key={`${i}-${j}`} type="number" />
+                <input
+                    key={`${i}-${j}`}
+                    type="number"
+                    value={matrixValue[i]?.[j] ?? ''}
+                    onChange={(event) => onMatrixCellChange(i, j, event.target.value)}
+                />
             );
         }
 
@@ -31,10 +114,10 @@ function DataMatrixNode({ data }) {
             <div className="DataMatrixNodeMainSection">
                 <div className="DimensionSection">
                     <p>i:</p>
-                    <input type="number" defaultValue="3" onBlur={(e)=>{setM(e.target.value)}} />
+                    <input type="number" value={m} onChange={onRowsChange} />
 
                     <p>j:</p>
-                    <input type="number" defaultValue="3" onBlur={(e)=>{setN(e.target.value)}} />
+                    <input type="number" value={n} onChange={onColsChange} />
                 </div>
                 <div>
                     <p>Matrix</p>

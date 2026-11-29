@@ -1,8 +1,33 @@
-import React from 'react'
-import { Handle, Position } from "@xyflow/react"
+import React, { useState, useCallback } from 'react'
+import { Handle, Position, useNodeId, useReactFlow } from "@xyflow/react"
 import '../../styles/components/nodes/DataNumNode.css'
 
 function DataNumNode({ data }) {
+  const nodeId = useNodeId()
+  const { setNodes } = useReactFlow()
+  const [numberValue, setNumberValue] = useState(data?.numberValue ?? '')
+
+  const updateNodeData = useCallback((patch) => {
+    if (!nodeId) return
+
+    setNodes((nodesSnapshot) => nodesSnapshot.map((node) => {
+      if (node.id !== nodeId) return node
+      return {
+        ...node,
+        data: {
+          ...node.data,
+          ...patch,
+        },
+      }
+    }))
+  }, [nodeId, setNodes])
+
+  const onNumberChange = (event) => {
+    const nextValue = event.target.value
+    setNumberValue(nextValue)
+    updateNodeData({ numberValue: nextValue })
+  }
+
   return (
     <div>
       <div className="DataNumNodeNameTab">
@@ -13,7 +38,7 @@ function DataNumNode({ data }) {
         <p>Set</p>
 
         <p>Number</p>
-        <input type="number" />
+        <input type="number" value={numberValue} onChange={onNumberChange} />
 
         <Handle className='handle' type="source" position={Position.Right} />
         <p>Output</p>

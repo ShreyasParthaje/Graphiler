@@ -345,7 +345,7 @@ function SchemaPage({ pageIndex, setPageIndex }) {
           <ToolBar nextId={nextId} setNextId={setNextId} setNodes={setNodes} setEdges={setEdges} />
         </Panel>
         <Panel position='top-right'>
-          <Run />
+          <Run schema={{ nodes, edges }} />
         </Panel>
         <Panel position='top-left'>
           <UploadDownload schema={{ nodes, edges }} setNodes={setNodes} setEdges={setEdges} setNextId={setNextId} />
