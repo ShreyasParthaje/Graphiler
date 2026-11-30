@@ -1,7 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback } from 'react'
 import { ReactFlow, Panel, Background, applyNodeChanges, applyEdgeChanges, addEdge, Controls } from '@xyflow/react'
 import '@xyflow/react/dist/style.css';
 import '../styles/pages/ModelSchemaPage.css'
+
+import { usePersistedSchema } from '../hooks/usePersistedSchema'
 
 import ToolBar from '../components/ToolBar';
 import TabBar from '../components/TabBar';
@@ -214,13 +216,13 @@ const nodeTypes = {
 };
 
 const START_ID=1000;
+const MODEL_SCHEMA_STORAGE_KEY = 'modelSchema';
 
 function ModelSchemaPage({ pageIndex, setPageIndex }) {
-  const initialNodes = [];
-  const initialEdges = [];
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState(initialEdges);
-  const [nextId, setNextId] = useState(START_ID);
+  const { nodes, setNodes, edges, setEdges, nextId, setNextId } = usePersistedSchema(
+    MODEL_SCHEMA_STORAGE_KEY,
+    START_ID
+  );
 
   // Node and Edge change and connection handlers
   const onNodesChange = useCallback(
