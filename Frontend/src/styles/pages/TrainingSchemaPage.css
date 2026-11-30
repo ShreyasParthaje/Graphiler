@@ -9,3 +9,10 @@ body {
     margin-top: 0;
 }
 
+.react-flow__node[data-id^="model-"] input,
+.react-flow__node[data-id^="model-"] select,
+.react-flow__node[data-id^="model-"] textarea,
+.react-flow__node[data-id^="model-"] button {
+    pointer-events: none;
+}
+

@@ -4,7 +4,7 @@ import '@xyflow/react/dist/style.css';
 import '../styles/pages/ModelSchemaPage.css'
 import '../styles/pages/TrainingSchemaPage.css'
 
-import { usePersistedSchema } from '../hooks/usePersistedSchema'
+import { useTrainingSchemaWithModelSubflow, isSubflowElementId } from '../hooks/usePersistedSchema'
 
 import TabBar from '../components/TabBar'
 import ToolBar from '../components/ToolBar'
@@ -30,27 +30,43 @@ const nodeTypes = {
 };
 
 const START_ID = 1000;
-const TRAINING_SCHEMA_STORAGE_KEY = 'trainingSchema';
 
 function TrainingSchemaPage({ pageIndex, setPageIndex }) {
-  const { nodes, setNodes, edges, setEdges, nextId, setNextId } = usePersistedSchema(
-    TRAINING_SCHEMA_STORAGE_KEY,
-    START_ID
-  );
+  const { nodes, setNodes, edges, setEdges, nextId, setNextId } = useTrainingSchemaWithModelSubflow(START_ID);
 
   const onNodesChange = useCallback(
-    (changes) => setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    []
+    (changes) => {
+      const allowedChanges = changes.filter(
+        (change) => !(isSubflowElementId(change.id) && (change.type === 'remove' || change.type === 'position'))
+      );
+      if (allowedChanges.length === 0) return;
+      setNodes((nodesSnapshot) => applyNodeChanges(allowedChanges, nodesSnapshot));
+    },
+    [setNodes]
   );
 
   const onEdgesChange = useCallback(
-    (changes) => setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
+    (changes) => {
+      const allowedChanges = changes.filter(
+        (change) => !(isSubflowElementId(change.id) && change.type === 'remove')
+      );
+      if (allowedChanges.length === 0) return;
+      setEdges((edgesSnapshot) => applyEdgeChanges(allowedChanges, edgesSnapshot));
+    },
+    [setEdges]
+  );
+
+  const isValidConnection = useCallback(
+    (connection) => !(isSubflowElementId(connection.source) && isSubflowElementId(connection.target)),
     []
   );
 
   const onConnect = useCallback(
-    (changes) => setEdges((edgesSnapshot) => addEdge(changes, edgesSnapshot)),
-    []
+    (connection) => {
+      if (isSubflowElementId(connection.source) && isSubflowElementId(connection.target)) return;
+      setEdges((edgesSnapshot) => addEdge(connection, edgesSnapshot));
+    },
+    [setEdges]
   );
 
   return (
@@ -63,6 +79,7 @@ function TrainingSchemaPage({ pageIndex, setPageIndex }) {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        isValidConnection={isValidConnection}
       >
         <Panel position='top-center'>
           <TabBar pageIndex={pageIndex} setPageIndex={setPageIndex} />
