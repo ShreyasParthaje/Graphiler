@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { ReactFlow, Panel, Background, applyNodeChanges, applyEdgeChanges, addEdge, Controls } from '@xyflow/react'
 import '@xyflow/react/dist/style.css';
-import '../styles/pages/SchemaPage.css'
+import '../styles/pages/ModelSchemaPage.css'
 
 import ToolBar from '../components/ToolBar';
 import TabBar from '../components/TabBar';
@@ -215,7 +215,7 @@ const nodeTypes = {
 
 const START_ID=1000;
 
-function SchemaPage({ pageIndex, setPageIndex }) {
+function ModelSchemaPage({ pageIndex, setPageIndex }) {
   const initialNodes = [];
   const initialEdges = [];
   const [nodes, setNodes] = useState(initialNodes);
@@ -357,4 +357,4 @@ function SchemaPage({ pageIndex, setPageIndex }) {
   )
 }
 
-export default SchemaPage
+export default ModelSchemaPage
