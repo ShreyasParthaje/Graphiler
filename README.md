@@ -71,41 +71,7 @@ Instead of heavy upfront static type checking, Graphiler follows a pragmatic **"
 
 Graphiler is split into a client-side visual graph editor (**Frontend**) and a Go HTTP API & compiler (**Backend**) that translates visual schemas into PyTorch scripts.
 
-```mermaid
-flowchart LR
-    subgraph Frontend ["Frontend (React + React Flow)"]
-        TB["TabBar"]
-        DP["DatasetPage"]
-        MSP["ModelSchemaPage"]
-        TSP["TrainingSchemaPage"]
-        PS["usePersistedSchema (sessionStorage)"]
-        TBar["ToolBar & Custom Nodes"]
-        UD["UploadDownload (JSON)"]
-        RunBtn["Run Button"]
-
-        TB --> DP & MSP & TSP
-        MSP <--> PS
-        TSP <--> PS
-        TBar --> MSP & TSP
-        UD <--> MSP
-        MSP --> RunBtn
-    end
-
-    subgraph Backend ["Backend (Go + Gin)"]
-        Router["Gin Router & CORS (:8080)"]
-        Handler["handlers.SchemaToCode (/schemaToCode)"]
-        Val["utility.SchemaValidation"]
-        Compiler["DAG-to-Python Compiler"]
-        Sandbox["Sandboxed Python/PyTorch Runner"]
-
-        Router --> Handler
-        Handler --> Val
-        Handler --> Compiler
-        Compiler --> Sandbox
-    end
-
-    RunBtn -- "POST /schemaToCode (nodes, edges JSON)" --> Router
-```
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/shreyasparthaje/graphiler?utm_source=readme&utm_medium=badge)
 
 ### Frontend Components
 
